@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
@@ -32,20 +35,29 @@ jobs:
           npm run build
           npx cap sync android
 
-      - name: Build installable Android APK with Gradle
+      - name: Build signed Release Android APK with Gradle
         working-directory: ./android
         run: |
           sed -i 's/\r$//' ./gradlew
           chmod +x ./gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
 
-      - name: Rename APK for easy download
+      - name: Copy raw APK for download
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk ./6AM-Sunrise-Club.apk
+          cp android/app/build/outputs/apk/release/app-release.apk ./6AM-Sunrise-Club.apk
 
-      - name: Upload Ready-to-Install Android APK
+      - name: Upload Artifact (Zipped by GitHub)
         uses: actions/upload-artifact@v6
         with:
           name: 6AM-Sunrise-Club-Android-APK
           path: ./6AM-Sunrise-Club.apk
           if-no-files-found: error
+
+      - name: Publish Direct Unzipped APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest ./6AM-Sunrise-Club.apk \
+            --title "6 AM Sunrise Club — Latest Android APK" \
+            --notes "Tap **6AM-Sunrise-Club.apk** below under Assets to download the direct installable Android APK (no unzipping needed!)."
