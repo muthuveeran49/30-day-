@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Award, Calendar, Camera, Check, Flame, Sparkles, Sun, Video, X } from 'lucide-react';
+import { Award, Calendar, Camera, Check, Flame, Play, Sparkles, Sun, Video, X } from 'lucide-react';
 import { DayProgressRecord, LocalMediaEntry } from '../types';
 import { useObjectUrl } from '../utils/useObjectUrl';
+import { useVideoPoster } from '../utils/videoPoster';
 import {
   formatDateFriendly,
   formatIsoClock,
@@ -24,11 +25,12 @@ const PolaroidTile: React.FC<{
   onSelect: () => void;
 }> = ({ record, media, index, onSelect }) => {
   const mediaUrl = useObjectUrl(media?.blob);
+  const videoPoster = useVideoPoster(media);
   const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     setLoadFailed(false);
-  }, [mediaUrl]);
+  }, [mediaUrl, videoPoster]);
 
   const tiltClass = index % 2 === 0 ? '-rotate-1' : 'rotate-1';
 
@@ -39,28 +41,39 @@ const PolaroidTile: React.FC<{
       className={`polaroid-frame w-full rounded-2xl p-3 pb-4 text-left transition hover:rotate-0 hover:scale-[1.01] ${tiltClass}`}
     >
       <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-sunrise-linen flex items-center justify-center">
-        {mediaUrl && !loadFailed ? (
-          media?.mediaType === 'video' ? (
-            <div className="relative h-full w-full">
-              <video
-                src={mediaUrl}
-                muted
-                playsInline
+        {media?.mediaType === 'video' && mediaUrl ? (
+          <div className="relative h-full w-full flex items-center justify-center bg-gradient-to-br from-amber-100 via-orange-50 to-sunrise-linen">
+            {videoPoster && !loadFailed ? (
+              <img
+                src={videoPoster}
+                alt={`Day ${record.dayNumber} video cover`}
                 onError={() => setLoadFailed(true)}
                 className="h-full w-full object-cover"
               />
-              <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-bold text-white">
-                <Video className="h-3 w-3" /> Video
+            ) : (
+              <div className="flex flex-col items-center justify-center p-4 text-center">
+                <Video className="h-8 w-8 text-sunrise-coral" />
+                <span className="mt-1.5 text-[11px] font-bold text-sunrise-ink line-clamp-2">
+                  {record.cardTitleSnapshot}
+                </span>
+              </div>
+            )}
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/15">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-sunrise-ink shadow-md">
+                <Play className="ml-0.5 h-5 w-5 fill-sunrise-ink" />
               </div>
             </div>
-          ) : (
-            <img
-              src={mediaUrl}
-              alt={`Day ${record.dayNumber}`}
-              onError={() => setLoadFailed(true)}
-              className="h-full w-full object-cover"
-            />
-          )
+            <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-bold text-white">
+              <Video className="h-3 w-3" /> Video
+            </div>
+          </div>
+        ) : mediaUrl && !loadFailed ? (
+          <img
+            src={mediaUrl}
+            alt={`Day ${record.dayNumber}`}
+            onError={() => setLoadFailed(true)}
+            className="h-full w-full object-cover"
+          />
         ) : (
           <div className="flex flex-col items-center justify-center p-4 text-center">
             <Sun className="h-9 w-9 text-amber-400" />
@@ -125,6 +138,7 @@ export const PolaroidJournalView: React.FC<PolaroidJournalViewProps> = ({
   const activeRecord = selectedDay !== null ? progressByDay.get(selectedDay) : undefined;
   const activeMedia = selectedDay !== null ? mediaMap[selectedDay] : undefined;
   const activeModalUrl = useObjectUrl(activeMedia?.blob);
+  const activeModalPoster = useVideoPoster(activeMedia);
 
   return (
     <div className="mx-auto max-w-lg pb-28 pt-4 px-4">
@@ -266,6 +280,7 @@ export const PolaroidJournalView: React.FC<PolaroidJournalViewProps> = ({
                 activeMedia?.mediaType === 'video' ? (
                   <video
                     src={activeModalUrl}
+                    poster={activeModalPoster}
                     controls
                     autoPlay
                     playsInline

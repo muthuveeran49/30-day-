@@ -41,6 +41,7 @@ export interface LocalMediaEntry {
   mimeType: string;
   blob: Blob;
   buffer?: ArrayBuffer;
+  thumbnailDataUrl?: string;
   createdAt: string;
 }
 

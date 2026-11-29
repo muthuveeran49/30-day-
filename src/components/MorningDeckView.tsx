@@ -27,6 +27,7 @@ import {
 } from '../types';
 import { formatAlarmTime, playVictoryChime, scheduleNativeTestAlarm5s } from '../services/alarmBridge';
 import { useObjectUrl } from '../utils/useObjectUrl';
+import { useVideoPoster } from '../utils/videoPoster';
 import {
   CATEGORY_META,
   formatDateFriendly,
@@ -50,7 +51,6 @@ interface MorningDeckViewProps {
     caption: string;
     file?: File | null;
   }) => Promise<void>;
-  onSimulateNextDay?: () => void;
 }
 
 export const MorningDeckView: React.FC<MorningDeckViewProps> = ({
@@ -63,7 +63,6 @@ export const MorningDeckView: React.FC<MorningDeckViewProps> = ({
   onTriggerAlarmOverlay,
   onDrawTodayCard,
   onCompleteTodayWorkout,
-  onSimulateNextDay,
 }) => {
   const [isShuffling, setIsShuffling] = useState(false);
   const [isFlipped, setIsFlipped] = useState(Boolean(todayRecord));
@@ -82,6 +81,7 @@ export const MorningDeckView: React.FC<MorningDeckViewProps> = ({
 
   const pendingPreviewUrl = useObjectUrl(pendingFile);
   const savedMediaUrl = useObjectUrl(todayMedia?.blob);
+  const savedVideoPoster = useVideoPoster(todayMedia);
 
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const videoInputRef = useRef<HTMLInputElement | null>(null);
@@ -510,8 +510,10 @@ export const MorningDeckView: React.FC<MorningDeckViewProps> = ({
                 {(pendingFile ? pendingFile.type.startsWith('video/') : todayMedia?.mediaType === 'video') ? (
                   <video
                     src={pendingPreviewUrl ?? savedMediaUrl ?? undefined}
+                    poster={!pendingFile ? savedVideoPoster : undefined}
                     controls
                     playsInline
+                    preload="metadata"
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -605,8 +607,10 @@ export const MorningDeckView: React.FC<MorningDeckViewProps> = ({
                 todayMedia?.mediaType === 'video' ? (
                   <video
                     src={savedMediaUrl}
+                    poster={savedVideoPoster}
                     controls
                     playsInline
+                    preload="metadata"
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -655,7 +659,7 @@ export const MorningDeckView: React.FC<MorningDeckViewProps> = ({
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-center gap-4">
+          <div className="mt-4 flex items-center justify-center">
             <button
               type="button"
               onClick={() => setShowEditProof(true)}
@@ -663,15 +667,6 @@ export const MorningDeckView: React.FC<MorningDeckViewProps> = ({
             >
               Edit Photo / Video / Note
             </button>
-            {onSimulateNextDay && progress.length < 30 && (
-              <button
-                type="button"
-                onClick={onSimulateNextDay}
-                className="text-xs font-bold text-amber-700 underline underline-offset-2 hover:text-amber-900"
-              >
-                Simulate Next Morning (Demo)
-              </button>
-            )}
           </div>
         </div>
       )}

@@ -21,6 +21,7 @@ import {
   saveProgress,
 } from './services/localStore';
 import { deleteDayMedia, getAllLocalMedia, saveDayMedia } from './services/mediaStore';
+import { extractVideoPoster } from './utils/videoPoster';
 import { drawSmartNextCard } from './services/smartDeck';
 import {
   clearCloudProgressForRoom,
@@ -251,6 +252,7 @@ export const App: React.FC = () => {
         const isVideo = file.type.startsWith('video/');
         mediaType = isVideo ? 'video' : 'photo';
         hasMedia = true;
+        const thumbnailDataUrl = isVideo ? await extractVideoPoster(file) : undefined;
         const entry: LocalMediaEntry = {
           dayNumber: todayRecord.dayNumber,
           dateKey: todayRecord.dateKey,
@@ -258,6 +260,7 @@ export const App: React.FC = () => {
           mediaType,
           mimeType: file.type || (isVideo ? 'video/mp4' : 'image/jpeg'),
           blob: file,
+          thumbnailDataUrl,
           createdAt: nowIso,
         };
         await saveDayMedia(entry);
@@ -383,7 +386,6 @@ export const App: React.FC = () => {
             onTriggerAlarmOverlay={() => setShowWakeOverlay(true)}
             onDrawTodayCard={handleDrawTodayCard}
             onCompleteTodayWorkout={handleCompleteTodayWorkout}
-            onSimulateNextDay={() => setDemoDayOffset((d) => d + 1)}
           />
         )}
 
@@ -407,6 +409,10 @@ export const App: React.FC = () => {
             onSaveCard={handleSaveCard}
             onImportDeck={handleImportDeck}
             onResetProgressOnly={handleResetProgressOnly}
+            onSimulateNextDay={() => {
+              setDemoDayOffset((d) => d + 1);
+              setActiveTab('morning');
+            }}
             cloudConfig={cloudConfig}
             onSaveCloudConfig={handleSaveCloudConfig}
             onTriggerCloudSync={handleTriggerCloudSync}
