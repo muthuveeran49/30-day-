@@ -1,0 +1,51 @@
+name: Build Android APK (6 AM Sunrise Club)
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Install dependencies & build web app
+        run: |
+          npm install
+          npm run build
+          npx cap sync android
+
+      - name: Build installable Android APK with Gradle
+        working-directory: ./android
+        run: |
+          sed -i 's/\r$//' ./gradlew
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK for easy download
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk ./6AM-Sunrise-Club.apk
+
+      - name: Upload Ready-to-Install Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: 6AM-Sunrise-Club-Android-APK
+          path: ./6AM-Sunrise-Club.apk
+          if-no-files-found: error

@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #FFFBF5;
+    color: #29231E;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Tactile 3D Card Flip Utilities */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Soft Sunrise Ambient Background */
+.sunrise-glow {
+  background: radial-gradient(
+      circle at 50% -10%,
+      rgba(255, 190, 120, 0.42) 0%,
+      rgba(255, 126, 95, 0.14) 38%,
+      rgba(255, 251, 245, 0) 72%
+    ),
+    #FFFBF5;
+}
+
+.sunrise-card-foil {
+  background: linear-gradient(
+    135deg,
+    #fff7ed 0%,
+    #ffedd5 30%,
+    #fed7aa 65%,
+    #fdba74 100%
+  );
+}
+
+/* Subtle Polaroid Paper Grain */
+.polaroid-frame {
+  background: #FFFFFF;
+  box-shadow:
+    0 14px 32px -10px rgba(41, 35, 30, 0.13),
+    0 4px 12px -3px rgba(41, 35, 30, 0.06),
+    0 0 0 1px rgba(41, 35, 30, 0.05);
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-0.5deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(0.5deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4s ease-in-out infinite;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}

@@ -1,0 +1,8 @@
+{
+  "appId": "com.sunriseclub.habit30",
+  "appName": "6 AM Sunrise Club",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
